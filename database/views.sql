@@ -32,7 +32,7 @@ GROUP BY status;
 -- 触发器示例：登记监测数据后，若判定为超标，自动在系统日志写一条超标提醒
 -- 用途：超标情况发现不及时的问题 — 数据一入库就留痕，工作台可据此提醒；
 -- 触发器本身不自动生成异常记录，是否转异常仍由巡检员在页面点“一键转异常”决定。
--- 写法为单条条件 INSERT（SELECT ... WHERE ...），无需 DELIMITER，可直接由 init_db.py 执行。
+-- 写法为单条条件 INSERT（SELECT ... WHERE ...），无需 DELIMITER，可直接执行。
 DROP TRIGGER IF EXISTS trg_measurement_exceed;
 CREATE TRIGGER trg_measurement_exceed
 AFTER INSERT ON measurements

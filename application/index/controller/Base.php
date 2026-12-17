@@ -50,7 +50,7 @@ class Base extends Controller
         Session::set('flash_msg', $msg);
     }
 
-    // 角色权限校验：不满足时提示并跳回工作台（与 Flask 版 role_required 等价）
+    // 角色权限校验：不满足时提示并跳回工作台
     protected function requireRole($roles)
     {
         $roleNames = array(

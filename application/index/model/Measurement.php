@@ -79,7 +79,7 @@ class Measurement
         return $result;
     }
 
-    // 超标一键转异常：生成一条待审核的异常记录（与 Flask 版一致）
+    // 超标一键转异常：生成一条待审核的异常记录
     public static function toAnomaly($id, $reporter)
     {
         $m = self::findById($id);

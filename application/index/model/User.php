@@ -4,11 +4,11 @@ namespace app\index\model;
 use think\Db;
 
 // 用户模型：账号表 users。业务方法：加盐哈希、校验、建账号、启停用。
-// 加盐算法与 Flask 版完全一致（种子数据互通）：
+// 加盐算法：
 //   salt = bin2hex(openssl_random_pseudo_bytes(16))（16 字节随机盐）
 //   hash = hash_pbkdf2('sha256', 密码, hex2bin(salt), 100000)
-// 注意 Flask 用的是盐的原始字节（bytes.fromhex），PHP 必须用 hex2bin 还原，
-// 否则与原版种子哈希对不上。校验用 hash_equals 做恒定时间比较。
+// 注意参与哈希的是盐的原始字节，PHP 必须用 hex2bin 还原，
+// 否则与种子数据里的哈希对不上。校验用 hash_equals 做恒定时间比较。
 // PHP 5.6 兼容：用 openssl_random_pseudo_bytes，不用 random_bytes（PHP 7+）。
 class User
 {

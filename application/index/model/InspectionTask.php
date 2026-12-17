@@ -6,7 +6,7 @@ use think\Db;
 // 巡检任务模型：inspection_tasks
 class InspectionTask
 {
-    // 逾期按计划日期自动判定：未完成且计划日期已过 -> 已逾期（与 Flask 版一致）
+    // 逾期按计划日期自动判定：未完成且计划日期已过 -> 已逾期
     public static function displayStatus($task)
     {
         if ($task['status'] !== '已完成' && $task['planned_date'] < date('Y-m-d')) {

@@ -36,7 +36,7 @@ class Index extends Controller
         return $this->redirect(url('index/Index/login'));
     }
 
-    // 登录：先验验证码，再验用户名密码（与 Flask 版顺序一致）
+    // 登录：先验验证码，再验用户名密码
     public function login()
     {
         $this->assignCommon();

@@ -1,5 +1,5 @@
 <?php
-// 校园水质系统路由（ThinkPHP 5.1）：URL 与 Flask 版一一对应。
+// 校园水质系统路由（ThinkPHP 5.1）。
 // 例如 GET /login -> index/Index/login，GET /points -> index/Point/index。
 use think\facade\Route;
 

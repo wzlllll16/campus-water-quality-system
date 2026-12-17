@@ -4,8 +4,7 @@
 # 说明：
 #   1. database/schema.sql / seed.sql / views.sql 里写的库名就是 campus_water_tp
 #      （与 config/database.php 一致），手动依次导入三份 SQL 也能直接用；
-#      ThinkPHP 版与 Flask 版（campus_water）用两个库，互不干扰；数据库结构、视图、
-#      触发器、演示数据（含加盐密码哈希）与 Flask 版完全相同。
+#      数据库结构、视图、触发器、演示数据（含加盐密码哈希）均在三份 SQL 中。
 #   注意：导入时必须用 --default-character-set=utf8mb4，否则中文 ENUM 值和
 #   演示数据会被当成 latin1 存成乱码，导致新增任务/异常时报 1265。
 #   2. 本脚本只是把三份 SQL 按顺序导入，Windows 下手动导入效果相同。

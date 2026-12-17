@@ -7,17 +7,17 @@
 > `config/database.php` 里的数据库密码（默认 `123456` 是占位，不是真实密码）改成自己的，
 > 网站根目录指到 `public/`。
 
-> 本项目是 Flask 版（`campus-water-quality-local/`，Python + Flask 3.1.2）的 ThinkPHP 重写版，
-> 功能与 Flask 版一一对应，数据库结构、视图、触发器、演示数据（含加盐密码哈希）与 Flask 版
-> 完全相同，两个版本表结构相同、库名分开（Flask 版 campus_water / 本版 campus_water_tp）。Flask 原版未动，不要覆盖它。
+> 本项目采用 ThinkPHP 5.1 + MVC 架构，后台数据使用 MySQL 数据库，
+> 共实现 9 项功能，数据库结构、视图、触发器与演示数据（含加盐密码哈希）齐全，
+> 数据库名为 `campus_water_tp`。
 
 ## 技术栈
 
 - 后端：**ThinkPHP 5.1.41 LTS**（`topthink/framework 5.1.*`，Composer 安装，见 `composer.json` / `composer.lock`）
 - 语言：**PHP >= 5.6**（代码全部按 PHP 5.6 兼容语法编写：不用 `??`、标量类型声明、返回类型、匿名类；`random_bytes` 不用，用 `openssl_random_pseudo_bytes`）
-- 数据库：**MySQL 5.5 / 8**（兼容说明见下），库名默认 `campus_water_tp`（与 Flask 版的 `campus_water` 分开，见 `config/database.php`）
+- 数据库：**MySQL 5.5 / 8**（兼容说明见下），库名默认 `campus_water_tp`（见 `config/database.php`）
 - 架构：**MVC**——`application/index/controller/`（控制器）、`application/index/model/`（模型，业务方法放模型里）、`application/index/view/`（ThinkPHP 模板）
-- 前端：ThinkPHP 模板（`{volist}` / `{if}` / `{$var}`），样式复用 Flask 版 `public/static/style.css`
+- 前端：ThinkPHP 模板（`{volist}` / `{if}` / `{$var}`），样式见 `public/static/style.css`
 
 > 注意：ThinkPHP 5.1 不支持 PHP 8.x（框架内部类在 PHP 8.1+ 下会报 ArrayAccess 返回类型错误），
 > 请用 PHP 5.6–7.4 运行。本机测试用 PHP 7.4.33。PHP 5.3 跑不了 ThinkPHP 5.1（需要 PHP >= 5.6），
@@ -40,22 +40,22 @@ application/
 config/
   database.php               # 数据库配置（只改这里的 database / password）
   app.php / session.php / template.php ...  # 框架默认配置
-route/route.php              # 路由：URL 与 Flask 版一一对应（/login、/points、/tasks 等）
+route/route.php              # 路由（/login、/points、/tasks 等）
 public/
   index.php                  # 唯一入口
-  static/style.css           # 样式（复用 Flask 版）
+  static/style.css           # 样式
   .htaccess                  # Apache 重写（去掉 index.php）
 database/
-  schema.sql                 # 建库、9 张表（原样复用 Flask 版，MySQL 5.5 已兼容）
-  seed.sql                   # 演示数据（原样复用 Flask 版，含加盐密码哈希）
-  views.sql                  # 3 个视图 + 1 个触发器（原样复用 Flask 版）
+  schema.sql                 # 建库、9 张表（MySQL 5.5 已兼容）
+  seed.sql                   # 演示数据（含加盐密码哈希）
+  views.sql                  # 3 个视图 + 1 个触发器
   install.sh                 # 安装脚本：按顺序导入上面三个 SQL（库名 campus_water_tp）
 thinkphp/ vendor/            # ThinkPHP 5.1.41 框架（Composer 安装，不要手改）
 ```
 
 ## MySQL 5.5 兼容
 
-与 Flask 版相同：MySQL 5.5 不支持 `DATETIME DEFAULT CURRENT_TIMESTAMP`（5.6.5 才支持），
+MySQL 5.5 不支持 `DATETIME DEFAULT CURRENT_TIMESTAMP`（5.6.5 才支持），
 所以时间列用 `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`；`anomalies.updated_at` 单独用
 `DATETIME DEFAULT '2000-01-01 00:00:00'`，程序和演示数据都会显式写入 `updated_at`，不依赖数据库默认值。
 
@@ -71,7 +71,7 @@ thinkphp/ vendor/            # ThinkPHP 5.1.41 框架（Composer 安装，不要
 4. **导入数据库**：在 MySQL 里执行 `database/install.sh`，或手动依次导入
    `database/schema.sql` → `database/seed.sql` → `database/views.sql`
    （三份 SQL 里写的库名就是 `campus_water_tp`，与 `config/database.php` 一致，
-   手动导入不用改任何库名；与 Flask 版的 `campus_water` 是两个独立的库）。
+   手动导入不用改任何库名）。
    Windows 下可用 phpStudy 的 MySQL 命令行或 Navicat 导入。
 5. **改数据库密码**：打开 `config/database.php`，把 `password` 改成你自己的 MySQL root 密码（默认是 `123456` 占位）。
 6. **设置网站根目录**：phpStudy 里把网站根目录指到本项目的 `public/` 目录
@@ -82,7 +82,7 @@ thinkphp/ vendor/            # ThinkPHP 5.1.41 框架（Composer 安装，不要
    然后打开 http://127.0.0.1:8000 （登录页）。
 7. 停止：关闭内置服务器窗口（`Ctrl+C`）或在 phpStudy 里停止 Apache。
 
-## 测试账号（初始化时自动写入，与 Flask 版一致）
+## 测试账号（初始化时自动写入）
 
 | 用户名 | 密码 | 角色 |
 |---|---|---|
@@ -98,7 +98,7 @@ thinkphp/ vendor/            # ThinkPHP 5.1.41 框架（Composer 安装，不要
 
 6 个监测点位、10 条监测记录（正常与超标混合）、6 个巡检任务、5 条不同状态的异常记录、6 台设备、4 条维保日志、2 份档案。
 
-## 功能说明（9 项，与 Flask 版一一对应，按实际实现写）
+## 功能说明（9 项，按实际实现写）
 
 1. **账号权限**：三角色菜单与操作按角色控制，登录、改密码、启用/停用；只有管理员能看到账号管理和系统日志菜单，其余 8 项菜单所有角色可见，关键操作由后端权限校验（Auth 中间件 + 控制器 `requireRole`）。
 2. **点位台账**：编号、类型（湖泊/景观水池/绿化带）、位置、负责人、启用状态，增删改查、归档。
@@ -112,11 +112,11 @@ thinkphp/ vendor/            # ThinkPHP 5.1.41 框架（Composer 安装，不要
 
 ## 加盐密码设计
 
-与 Flask 版完全一致，函数在 `application/index/model/User.php`：
+函数在 `application/index/model/User.php`：
 
 - `User::hashPassword($password)`：`$salt = bin2hex(openssl_random_pseudo_bytes(16))`（16 字节随机盐，存为 32 位 hex），`$hash = hash_pbkdf2('sha256', $password, hex2bin($salt), 100000)`（64 位 hex）。
 - `User::verifyPassword($password, $salt, $storedHash)`：用存储的盐按同样算法重算一次哈希，再用 `hash_equals` 比较；盐缺失或格式错误返回 `false`。
-- **关键**：Flask 用的是盐的原始字节（`bytes.fromhex`），PHP 必须用 `hex2bin` 还原，否则与原版种子哈希对不上。已验证：`hash_pbkdf2('sha256', 'admin123', hex2bin('567262a6f5ca19751d43c5557122a99a'), 100000)` 与 `seed.sql` 里 admin 的哈希完全一致，两个版本可共用数据库。
+- **关键**：参与哈希的是盐的原始字节，PHP 必须用 `hex2bin` 把 hex 盐还原为原始字节，否则与种子数据里的哈希对不上。已验证：`hash_pbkdf2('sha256', 'admin123', hex2bin('567262a6f5ca19751d43c5557122a99a'), 100000)` 与 `seed.sql` 里 admin 的哈希完全一致。
 - `users` 表：`salt CHAR(32) NOT NULL`，`password_hash VARCHAR(128) NOT NULL`。
 - 同一密码哈希不同：inspector1、inspector2、reviewer、admin2 密码都是 123456，但盐各不相同，哈希也各不相同；新建/改密码时重新生成新盐。
 
@@ -130,15 +130,6 @@ thinkphp/ vendor/            # ThinkPHP 5.1.41 框架（Composer 安装，不要
 - **校验**：登录先校验验证码再校验用户名密码；验证码必填、不区分大小写；**一次有效**——无论成功失败，用过就清空 session 里的验证码；超过 300 秒算过期，提示“验证码错误/已过期，请重新输入”并重新生成。
 - **刷新**：点击验证码图片或“看不清？换一张”重新获取，请求带时间戳参数防缓存。
 
-## 与 Flask 版的关系
-
-| | Flask 版 | ThinkPHP 版（本项目） |
-|---|---|---|
-| 后端语言/框架 | Python 3 + Flask 3.1.2 | PHP >= 5.6 + ThinkPHP 5.1.41 LTS |
-| 架构 | 单文件 `app.py` + Jinja 模板 | MVC：控制器 / 模型 / 视图分离 |
-| 入口 | `python app.py`（:5000） | `public/index.php`（Apache 或 `php -S`，:8000） |
-| 数据库 | MySQL 5.5/8，库 `campus_water` | 同上，库 `campus_water_tp`（与 Flask 版分开） |
-| 功能/数据 | 9 项功能，演示数据同上 | 9 项功能一一对应，演示数据、加盐哈希与 Flask 版相同 |
 
 ## 常见问题
 

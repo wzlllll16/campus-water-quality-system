@@ -1,7 +1,7 @@
 -- 演示数据：5账号 / 6点位 / 10监测 / 6任务 / 5异常 / 6设备 / 4维保
 -- 密码为显式加盐 PBKDF2-HMAC-SHA256（100000 次）哈希：每账号独立随机盐，
 -- 同一密码哈希也不同。测试账号见 README（admin/admin123，其余 123456）。
--- 仅在 users 为空时由 init_db.py 执行，避免重复写入
+-- 演示数据，导入前请确认目标库为空，避免重复写入
 USE campus_water_tp;
 
 INSERT INTO users (username, salt, password_hash, real_name, role, status) VALUES

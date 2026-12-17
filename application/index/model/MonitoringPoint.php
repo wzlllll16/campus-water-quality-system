@@ -41,7 +41,7 @@ class MonitoringPoint
         Db::name('monitoring_points')->where('id', $id)->update($data);
     }
 
-    // 归档：archived=1 且状态改为停用（与 Flask 版一致）
+    // 归档：archived=1 且状态改为停用
     public static function archive($id)
     {
         Db::name('monitoring_points')->where('id', $id)->update(array('archived' => 1, 'status' => '停用'));
