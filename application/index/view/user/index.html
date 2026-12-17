@@ -1,0 +1,10 @@
+{extend name="base" /}
+{block name="content"}
+<h2>账号管理</h2><p class="muted">不开放自主注册，仅管理员创建账号。</p>
+<a class="btn" href="{:url('index/User/add')}">创建账号</a>
+<table><tr><th>用户名</th><th>姓名</th><th>角色</th><th>状态</th><th>创建时间</th><th>操作</th></tr>
+{volist name="users" id="u"}<tr><td>{$u.username}</td><td>{$u.real_name}</td><td>{$u.role_name}</td>
+<td>{if condition="$u.status eq 'active'"}启用{else /}停用{/if}</td><td>{$u.created_at}</td>
+<td><form method="post" action="{:url('index/User/toggle', ['uid'=>$u['id']])}"><button>{if condition="$u.status eq 'active'"}停用{else /}启用{/if}</button></form></td></tr>{/volist}
+</table>
+{/block}

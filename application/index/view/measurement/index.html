@@ -1,0 +1,22 @@
+{extend name="base" /}
+{block name="content"}
+<h2>监测数据登记与查询</h2>
+<p class="muted">阈值：pH 6.5–8.5、溶解氧 ≥5 mg/L、浑浊度 ≤10 NTU、氨氮 ≤0.5 mg/L，任一项不满足即判定超标。</p>
+<form method="get" class="filter" action="{:url('index/Measurement/index')}">
+<select name="point_id"><option value="">全部点位</option>
+{volist name="points" id="p"}<option value="{$p.id}" {if condition="$args.point_id eq $p.id"}selected{/if}>{$p.name}</option>{/volist}
+</select>
+<input type="date" name="start" value="{$args.start|default=''}"><input type="date" name="end" value="{$args.end|default=''}">
+<select name="result"><option value="">全部结果</option>
+<option {if condition="$args.result eq '正常'"}selected{/if}>正常</option>
+<option {if condition="$args.result eq '超标'"}selected{/if}>超标</option>
+</select>
+<button>筛选</button>
+{if condition="$can_add_measurement"} <a class="btn" href="{:url('index/Measurement/add')}">登记数据</a>{/if}
+<a class="btn" href="{:url('index/Measurement/export')}">导出CSV</a></form>
+<table><tr><th>日期</th><th>点位</th><th>水温℃</th><th>pH</th><th>溶解氧</th><th>浑浊度</th><th>氨氮</th><th>结果</th><th>登记人</th><th>操作</th></tr>
+{volist name="rows" id="r"}<tr><td>{$r.measure_date}</td><td>{$r.point_name}</td><td>{$r.temperature}</td><td>{$r.ph}</td><td>{$r.dissolved_oxygen}</td><td>{$r.turbidity}</td><td>{$r.ammonia}</td>
+<td {if condition="$r.result eq '超标'"}class="red"{else /}class="green"{/if}><b>{$r.result}</b></td><td>{$r.recorder}</td>
+<td>{if condition="$r.result eq '超标'"}<form method="post" action="{:url('index/Measurement/toAnomaly', ['mid'=>$r['id']])}"><button>一键转异常</button></form>{else /}—{/if}</td></tr>{/volist}
+</table>
+{/block}

@@ -1,9 +1,7 @@
-__pycache__/
-*.pyc
-*.pyo
-venv/
-.venv/
-water.db
-*.db
+/.idea
+/.vscode
+/vendor
+*.log
+thinkphp
 .env
 .DS_Store

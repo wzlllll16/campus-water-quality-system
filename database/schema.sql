@@ -3,9 +3,9 @@
 -- 兼容说明：MySQL 5.5 不支持 DATETIME DEFAULT CURRENT_TIMESTAMP（5.6.5 才支持），
 -- 所以时间列改用 TIMESTAMP DEFAULT CURRENT_TIMESTAMP；anomalies.updated_at 单独用 DATETIME
 -- 加一个固定默认值，程序和演示数据都会显式写入 updated_at，不依赖数据库默认值。
--- 执行方式：python init_db.py（会先建库再建表）
-CREATE DATABASE IF NOT EXISTS campus_water CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE campus_water;
+-- 执行方式：依次导入 schema.sql → seed.sql → views.sql（本文件先建库 campus_water_tp 再建表）
+CREATE DATABASE IF NOT EXISTS campus_water_tp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE campus_water_tp;
 
 -- 1. 用户表
 CREATE TABLE IF NOT EXISTS users (

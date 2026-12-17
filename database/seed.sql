@@ -2,14 +2,14 @@
 -- 密码为显式加盐 PBKDF2-HMAC-SHA256（100000 次）哈希：每账号独立随机盐，
 -- 同一密码哈希也不同。测试账号见 README（admin/admin123，其余 123456）。
 -- 仅在 users 为空时由 init_db.py 执行，避免重复写入
-USE campus_water;
+USE campus_water_tp;
 
 INSERT INTO users (username, salt, password_hash, real_name, role, status) VALUES
 ('admin', '567262a6f5ca19751d43c5557122a99a', '985afe03da9f4d1745e729d4dbaaeed633e9a26cf89048ba297ca1c5f4a19a01', 'wd', 'admin', 'active'),
 ('inspector1', '6d003281eebf6ccbf836ea4ca93b80c2', '60ce3e358671d98a6930c2853b8b69f70ab484e1aa579ac4d2ce857454237cb5', 'wzl', 'inspector', 'active'),
 ('inspector2', '257fdec77c2cf65bf33cb7584247cb4f', '2d7b0d76d584da391b9df7b39932227de09ea193b239523e04de71d868e09f42', 'lyz', 'inspector', 'active'),
-('reviewer', 'dd06b948575f0175538fa7082c6ac427', '5dbb8fcf269452185d5966c517a535c7c7a4b0e96ee6b7c2a3759bd65b1414f9', '审核员', 'reviewer', 'active'),
-('admin2', 'afa1dae20f8597244be9cacecd7a325a', '4c91fa8e7d41f50fe5679dc33deab266540935dc391f6030e556cb05e1c0ee86', '管理员', 'admin', 'active');
+('reviewer', 'dd06b948575f0175538fa7082c6ac427', '5dbb8fcf269452185d5966c517a535c7c7a4b0e96ee6b7c2a3759bd65b1414f9', '张审核', 'reviewer', 'active'),
+('admin2', 'afa1dae20f8597244be9cacecd7a325a', '4c91fa8e7d41f50fe5679dc33deab266540935dc391f6030e556cb05e1c0ee86', '李管理', 'admin', 'active');
 
 INSERT INTO monitoring_points (code, name, type, location, manager, status) VALUES
 ('JD001', '明德湖', '湖泊', '校园东区明德湖', 'wzl', '启用'),

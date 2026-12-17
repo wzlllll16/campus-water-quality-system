@@ -1,0 +1,11 @@
+{extend name="base" /}
+{block name="content"}
+<h2>设备运维台账</h2>
+{if condition="$due"}<div class="warn">⚠ 7天内需维保：{$due_text}</div>{/if}
+{if condition="$is_admin"}<a class="btn" href="{:url('index/Device/add')}">登记设备</a>{/if}
+<table><tr><th>编号</th><th>名称</th><th>类型</th><th>点位</th><th>安装日期</th><th>下次维保</th><th>状态</th><th>操作</th></tr>
+{volist name="devices" id="d"}<tr><td>{$d.code}</td><td>{$d.name}</td><td>{$d.type}</td><td>{$d.point_name|default=''}</td><td>{$d.install_date}</td>
+<td {if condition="$d.is_due"}class="red"{/if}>{$d.next_maintenance_date}</td><td>{$d.status}</td>
+<td><a href="{:url('index/Device/maintain', ['did'=>$d['id']])}">维保记录</a></td></tr>{/volist}
+</table>
+{/block}

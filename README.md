@@ -1,54 +1,88 @@
-# 校园水质生态监测与巡检管护管理系统
+# 校园水质生态监测与巡检管护管理系统（ThinkPHP 5.1 版）
 
 2024 网络工程专业 WEB 网络编程期末项目 · wd小组
-B/S 架构，Python 3 + Flask + **MySQL 5.5 / 8**（PyMySQL 连接），无 npm、无云服务，在自己电脑上运行。
 
-> 兼容说明：本版已按 MySQL 5.5 改过，`DATETIME DEFAULT CURRENT_TIMESTAMP`（MySQL 5.6.5 才支持）已全部改成 `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`；`anomalies.updated_at` 用固定默认值，程序和演示数据都会显式写入时间，不依赖数据库默认值。MySQL 8 上同样能跑。
+> **GitHub 版说明**：本仓库不含 `vendor/` 和 `thinkphp/` 框架目录。克隆后先在项目根目录运行
+> `composer install`（PHP 5.6–7.4），再按下方步骤导入 `campus_water_tp` 数据库、把
+> `config/database.php` 里的数据库密码（默认 `123456` 是占位，不是真实密码）改成自己的，
+> 网站根目录指到 `public/`。
 
-## 小组分工
+> 本项目是 Flask 版（`campus-water-quality-local/`，Python + Flask 3.1.2）的 ThinkPHP 重写版，
+> 功能与 Flask 版一一对应，数据库结构、视图、触发器、演示数据（含加盐密码哈希）与 Flask 版
+> 完全相同，两个版本表结构相同、库名分开（Flask 版 campus_water / 本版 campus_water_tp）。Flask 原版未动，不要覆盖它。
 
-| 成员 | 分工 |
-|---|---|
-| wd | 数据库设计与维护（E-R 图、表结构、视图/触发器），统计分析与档案查询的 SQL 实现，测试数据准备，报告整理 |
-| wzl | 前端开发：全部页面设计与实现（登录页、系统首页工作台、点位台账、数据登记、巡检任务、异常审批、设备维保、统计报表、系统日志页面） |
-| lyz | 后端开发：权限控制、点位/监测数据/巡检/异常审批/设备维保/系统日志等接口与业务逻辑，前后端联调、测试 |
+## 技术栈
 
-## Windows 运行步骤
+- 后端：**ThinkPHP 5.1.41 LTS**（`topthink/framework 5.1.*`，Composer 安装，见 `composer.json` / `composer.lock`）
+- 语言：**PHP >= 5.6**（代码全部按 PHP 5.6 兼容语法编写：不用 `??`、标量类型声明、返回类型、匿名类；`random_bytes` 不用，用 `openssl_random_pseudo_bytes`）
+- 数据库：**MySQL 5.5 / 8**（兼容说明见下），库名默认 `campus_water_tp`（与 Flask 版的 `campus_water` 分开，见 `config/database.php`）
+- 架构：**MVC**——`application/index/controller/`（控制器）、`application/index/model/`（模型，业务方法放模型里）、`application/index/view/`（ThinkPHP 模板）
+- 前端：ThinkPHP 模板（`{volist}` / `{if}` / `{$var}`），样式复用 Flask 版 `public/static/style.css`
 
-1. **安装 MySQL**：已有 phpStudy 自带的 MySQL 5.5 也可以直接用（已按 5.5 语法改过），确保 MySQL 服务已启动，记住 root 密码。没有 MySQL 的话，从 https://dev.mysql.com/downloads/mysql/ 下载 MySQL Installer，安装 MySQL Server 8.0，安装时设置 root 密码（例如 `123456`）。安装后可用命令行验证：
+> 注意：ThinkPHP 5.1 不支持 PHP 8.x（框架内部类在 PHP 8.1+ 下会报 ArrayAccess 返回类型错误），
+> 请用 PHP 5.6–7.4 运行。本机测试用 PHP 7.4.33。PHP 5.3 跑不了 ThinkPHP 5.1（需要 PHP >= 5.6），
+> phpStudy 里请切换到 PHP 5.6 及以上版本。
+
+## MVC 目录结构
+
+```
+application/
+  config.php                 # 应用配置：验证码位数/有效期、监测阈值、维保提醒天数
+  common.php                 # 公共函数：now_str()、build_csv()
+  http/middleware/Auth.php   # 登录校验中间件（未登录重定向到登录页）
+  index/
+    controller/              # 控制器：Index（登录/工作台/验证码）、User、Point、
+                             # Measurement、Task、Anomaly、Device、Stats、Archive、Log
+    model/                   # 模型：User、MonitoringPoint、Measurement、InspectionTask、
+                             # Anomaly、Device、MaintenanceLog、Archive、SystemLog
+    view/                    # 模板：base.html + index/、point/、measurement/、task/、
+                             # anomaly/、device/、stats/、archive/、user/、log/（共 21 个页面）
+config/
+  database.php               # 数据库配置（只改这里的 database / password）
+  app.php / session.php / template.php ...  # 框架默认配置
+route/route.php              # 路由：URL 与 Flask 版一一对应（/login、/points、/tasks 等）
+public/
+  index.php                  # 唯一入口
+  static/style.css           # 样式（复用 Flask 版）
+  .htaccess                  # Apache 重写（去掉 index.php）
+database/
+  schema.sql                 # 建库、9 张表（原样复用 Flask 版，MySQL 5.5 已兼容）
+  seed.sql                   # 演示数据（原样复用 Flask 版，含加盐密码哈希）
+  views.sql                  # 3 个视图 + 1 个触发器（原样复用 Flask 版）
+  install.sh                 # 安装脚本：按顺序导入上面三个 SQL（库名 campus_water_tp）
+thinkphp/ vendor/            # ThinkPHP 5.1.41 框架（Composer 安装，不要手改）
+```
+
+## MySQL 5.5 兼容
+
+与 Flask 版相同：MySQL 5.5 不支持 `DATETIME DEFAULT CURRENT_TIMESTAMP`（5.6.5 才支持），
+所以时间列用 `TIMESTAMP DEFAULT CURRENT_TIMESTAMP`；`anomalies.updated_at` 单独用
+`DATETIME DEFAULT '2000-01-01 00:00:00'`，程序和演示数据都会显式写入 `updated_at`，不依赖数据库默认值。
+
+## Windows 运行步骤（phpStudy）
+
+1. **切换 PHP 版本**：phpStudy 里把 PHP 切换到 **5.6 及以上、7.4 及以下**版本（ThinkPHP 5.1 不支持 PHP 8.x，PHP 5.3 也不行），启动 Apache + MySQL 5.5，记住 root 密码。
+2. **安装 Composer**（如已安装可跳过）：从 https://getcomposer.org/ 下载安装。
+3. 把本文件夹放到电脑上，例如 `D:\campus-water-quality-thinkphp`，在该目录运行：
    ```bat
-   mysql -u root -p
+   composer install
    ```
-   能登录并显示版本号（如 `5.5.27` 或 `8.0.x`）就说明服务正常。
-2. **安装 Python 3.10+**：从 https://www.python.org/downloads/ 下载，安装时勾选 **Add Python to PATH**。本版 requirements 已升级到 Flask 3.1.2，支持 Python 3.14。
-3. 解压本文件夹，打开命令行（Win+R 输入 `cmd`），进入本文件夹，例如：
+   （GitHub 版不含 `vendor/` 与 `thinkphp/`，克隆后必须先运行这一步。）
+4. **导入数据库**：在 MySQL 里执行 `database/install.sh`，或手动依次导入
+   `database/schema.sql` → `database/seed.sql` → `database/views.sql`
+   （三份 SQL 里写的库名就是 `campus_water_tp`，与 `config/database.php` 一致，
+   手动导入不用改任何库名；与 Flask 版的 `campus_water` 是两个独立的库）。
+   Windows 下可用 phpStudy 的 MySQL 命令行或 Navicat 导入。
+5. **改数据库密码**：打开 `config/database.php`，把 `password` 改成你自己的 MySQL root 密码（默认是 `123456` 占位）。
+6. **设置网站根目录**：phpStudy 里把网站根目录指到本项目的 `public/` 目录
+   （或用 Apache 虚拟主机指向 `public/`），访问首页；也可以在项目根目录用 PHP 内置服务器：
    ```bat
-   cd /d D:\campus-water-quality-local
+   php -S 127.0.0.1:8000 -t public public/router.php
    ```
-4. **改数据库密码**：打开 `config.py`，把 `DB_PASSWORD = "123456"` 改成你安装 MySQL / phpStudy 里登录 MySQL 用的那个 root 密码；如果 root 没有密码，改为 `""`。其他配置一般不用改：`DB_HOST=127.0.0.1`、`DB_PORT=3306`、`DB_USER=root`、`DB_NAME=campus_water`。phpStudy 的 MySQL 默认端口一般也是 3306，如果你改过端口，`DB_PORT` 也要跟着改。
-5. 安装依赖（包含登录验证码用的 Pillow）：
-   ```bat
-   pip install -r requirements.txt
-   ```
-   若 pip 很慢，可用：`pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple`
-   依赖：Flask 3.1.2、PyMySQL 1.1.1、Pillow 11.3.0。
-6. **初始化数据库**（一键建库、建表、写演示数据、建视图和触发器）：
-   ```bat
-   python init_db.py
-   ```
-   成功会显示“初始化完成”。可重复运行，已有演示数据不会重复写入。
-   > **旧版升级注意**：已跑过旧版（无 salt 列、无验证码）的用户，先在 MySQL 里执行 `DROP DATABASE campus_water;` 再跑 `python init_db.py`，得到干净的新库。如果不想删库直接跑也可以：`init_db.py` 会自动给 `users` 表补 `salt` 列，并把 5 个演示账号的旧哈希按新加盐算法重写，但其他自己建的账号若还是旧哈希则无法自动转换，需管理员重置密码。
-7. 启动：
-   ```bat
-   python app.py
-   ```
-   或直接双击 `run.bat`（它会自动依次执行安装依赖、初始化数据库、启动）。
-8. 打开浏览器访问 http://127.0.0.1:5000
-9. 停止：回到命令行按 `Ctrl+C`。
+   然后打开 http://127.0.0.1:8000 （登录页）。
+7. 停止：关闭内置服务器窗口（`Ctrl+C`）或在 phpStudy 里停止 Apache。
 
-Mac / Linux：`bash run.sh`，或依次执行 `pip3 install -r requirements.txt`、`python3 init_db.py`、`python3 app.py`。
-
-## 测试账号（初始化时自动写入）
+## 测试账号（初始化时自动写入，与 Flask 版一致）
 
 | 用户名 | 密码 | 角色 |
 |---|---|---|
@@ -60,89 +94,73 @@ Mac / Linux：`bash run.sh`，或依次执行 `pip3 install -r requirements.txt`
 
 不开放自主注册，账号由管理员在“账号管理”里创建，可启用/停用。
 
-## 预置演示数据（初始化时自动写入）
+## 预置演示数据
 
-6 个监测点位、10 条监测记录（正常与超标混合）、6 个巡检任务、5 条不同状态的异常记录、6 台设备、4 条维保日志。
+6 个监测点位、10 条监测记录（正常与超标混合）、6 个巡检任务、5 条不同状态的异常记录、6 台设备、4 条维保日志、2 份档案。
 
-## 功能说明（9 项全部实现）
+## 功能说明（9 项，与 Flask 版一一对应，按实际实现写）
 
-1. **账号权限**：三角色菜单与操作按角色控制，登录、改密码、启用/停用。
+1. **账号权限**：三角色菜单与操作按角色控制，登录、改密码、启用/停用；只有管理员能看到账号管理和系统日志菜单，其余 8 项菜单所有角色可见，关键操作由后端权限校验（Auth 中间件 + 控制器 `requireRole`）。
 2. **点位台账**：编号、类型（湖泊/景观水池/绿化带）、位置、负责人、启用状态，增删改查、归档。
-3. **监测数据**：水温、pH、溶解氧、浑浊度、氨氮；阈值 pH 6.5–8.5、溶解氧 ≥5 mg/L、浑浊度 ≤10 NTU、氨氮 ≤0.5 mg/L，自动判定正常/超标并标红；按日期/点位/结果筛选；超标可一键转异常。
+3. **监测数据**：水温、pH、溶解氧、浑浊度、氨氮；阈值 pH 6.5–8.5、溶解氧 ≥5 mg/L、浑浊度 ≤10 NTU、氨氮 ≤0.5 mg/L，自动判定正常/超标并标红；按点位/日期范围/结果筛选；超标可一键转异常。
 4. **巡检任务**：管理员派发，巡检员领取、登记结果与时间；状态 待巡检 → 巡检中 → 已完成，未完成且过了计划日期自动显示“已逾期”。
 5. **异常审批**：待审核 →（通过）待整改 → 待复查 → 已归档；（驳回）已驳回，退回补充。
 6. **设备运维**：设备登记、故障/维修/维保日志，7 天内到期的维保在工作台和设备页提示。
-7. **统计分析**：按点位统计各指标均值、超标次数与超标率，巡检完成率、设备故障次数；导出 CSV（带 BOM，Excel 可直接打开）。
-8. **档案管理**：按年度/点位汇总监测与巡检档案，查询与导出 CSV。
+7. **统计分析**：按点位统计各指标均值、超标次数与超标率，巡检完成率、设备故障次数；导出 CSV（带 BOM，Excel 可直接打开，不是原生 .xlsx）。没有按时间统计、没有异常处理时长。
+8. **档案管理**：按年度/点位汇总监测与巡检档案，查询与导出汇总 CSV。没有巡检记录和异常整改资料的明细归档导出。
 9. **系统日志**：记录登录、数据登记、任务变更、审批、数据修改等操作（管理员可见）。
-
-## 数据库说明
-
-- 库名 `campus_water`，字符集 `utf8mb4`。
-- 9 张表：`users`、`monitoring_points`、`measurements`、`inspection_tasks`、`anomalies`、`devices`、`maintenance_logs`、`archives`、`system_logs`，含主键、外键、索引、AUTO_INCREMENT，见 `database/schema.sql`。
-- 3 个视图：`v_point_stats`（点位指标统计）、`v_task_completion`（巡检完成率）、`v_anomaly_stats`（异常处理统计），见 `database/views.sql`。
-- 1 个触发器：`trg_measurement_exceed`，登记监测数据后若判定超标，自动在 `system_logs` 写一条超标提醒；是否转异常仍由巡检员在页面点“一键转异常”决定。
-- 演示数据见 `database/seed.sql`，密码为显式加盐 PBKDF2-HMAC-SHA256 哈希（见下节“加盐密码设计”）。
-
-## 项目结构
-
-```
-app.py                 # Flask 应用：路由、权限装饰器、阈值判定、日志、统计（PyMySQL，%s 占位符）
-config.py              # 数据库与应用配置（只改这里的 DB_PASSWORD）
-init_db.py             # 一键初始化：建库 -> 建表 -> 演示数据 -> 视图/触发器
-requirements.txt       # Flask + PyMySQL + Pillow（登录验证码）
-run.bat / run.sh       # 一键启动脚本
-database/
-  schema.sql           # 建库、9 张表
-  seed.sql             # 演示数据
-  views.sql            # 3 个视图 + 1 个触发器
-templates/             # Jinja 模板：base、login、dashboard、points、measurements、
-                       # tasks、anomalies、devices、stats、archives、users、logs 等
-static/style.css       # 全部样式
-```
 
 ## 加盐密码设计
 
-密码不再用隐藏盐的哈希函数，改用标准库 `hashlib` 显式加盐，函数在 `app.py`：
+与 Flask 版完全一致，函数在 `application/index/model/User.php`：
 
-- `hash_password(password) -> (salt, hash)`：`salt = secrets.token_hex(16)`（16 字节随机盐，存为 32 位 hex），`hash = hashlib.pbkdf2_hmac('sha256', password.encode(), bytes.fromhex(salt), 100000).hex()`（64 位 hex）。
-- `verify_password(password, salt, stored_hash)`：用存储的盐按同样算法重算一次哈希，再用 `secrets.compare_digest` 比较；盐缺失或格式错误返回 False。
-- `users` 表：`salt CHAR(32) NOT NULL`，`password_hash VARCHAR(128) NOT NULL`（存 64 位 hex 哈希）。
-
-为什么每个用户单独随机盐：
-
-- **同一密码哈希不同**：5 个演示账号里 inspector1、inspector2、reviewer、admin2 密码都是 123456，但盐各不相同，哈希也各不相同，数据库泄露后看不出哪些账号用了相同密码。
-- **防彩虹表**：攻击者不能用预先算好的常用密码哈希表直接比对，必须针对每个盐单独算，100000 次 PBKDF2 迭代又让每次猜测都很慢。
-- **改密码换新盐**：登录、改密码、管理员新建账号三处都用这两个函数，新建/改密码时重新生成新盐；旧密码的盐和哈希作废。
+- `User::hashPassword($password)`：`$salt = bin2hex(openssl_random_pseudo_bytes(16))`（16 字节随机盐，存为 32 位 hex），`$hash = hash_pbkdf2('sha256', $password, hex2bin($salt), 100000)`（64 位 hex）。
+- `User::verifyPassword($password, $salt, $storedHash)`：用存储的盐按同样算法重算一次哈希，再用 `hash_equals` 比较；盐缺失或格式错误返回 `false`。
+- **关键**：Flask 用的是盐的原始字节（`bytes.fromhex`），PHP 必须用 `hex2bin` 还原，否则与原版种子哈希对不上。已验证：`hash_pbkdf2('sha256', 'admin123', hex2bin('567262a6f5ca19751d43c5557122a99a'), 100000)` 与 `seed.sql` 里 admin 的哈希完全一致，两个版本可共用数据库。
+- `users` 表：`salt CHAR(32) NOT NULL`，`password_hash VARCHAR(128) NOT NULL`。
+- 同一密码哈希不同：inspector1、inspector2、reviewer、admin2 密码都是 123456，但盐各不相同，哈希也各不相同；新建/改密码时重新生成新盐。
 
 ## 验证码设计
 
-登录页（仅登录页，其他页面不加）有图片验证码，`GET /captcha.png`：
+登录页（仅登录页），`GET /captcha.png`，控制器 `application/index/controller/Index.php::captcha()`：
 
-- **生成**：5 位字符（`config.py` 的 `CAPTCHA_LENGTH=5`），字符集去掉易混淆的 0/O/1/I/l，只用 `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`。
-- **图片**：Pillow 画 150×50 PNG，白底，每字符随机颜色/位置/轻微旋转（±18°），加 4 条干扰线和 80 个噪点；用 `ImageFont.load_default()`，不依赖系统字体文件；返回 `image/png` 并加 `no-cache` 头。
-- **存储**：验证码明文存在 Flask session（`session['captcha_code']`），过期时间 `session['captcha_expires']` = 当前时间 + 300 秒（`CAPTCHA_EXPIRE_SECONDS=300`），只存在服务端，不写数据库。
-- **校验**：登录先校验验证码再校验用户名密码；验证码必填、不区分大小写；**一次有效**——无论成功失败，用过就清空 session 里的验证码，同一码第二次登录必然失败；超过 300 秒算过期，提示“验证码错误/已过期，请重新输入”并重新生成。
+- **生成**：5 位字符，字符集去掉易混淆的 0/O/1/I/l，只用 `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`。
+- **图片**：GD 画 150×50 PNG，白底，每字符随机颜色/位置/轻微旋转（±18°），加 4 条干扰线和 80 个噪点；返回 `image/png` 并加 `no-cache` 头。不依赖系统字体文件。
+- **存储**：验证码明文存在 ThinkPHP session（`captcha_code`），过期时间 `captcha_expires` = 当前时间 + 300 秒，只存在服务端，不写数据库。
+- **校验**：登录先校验验证码再校验用户名密码；验证码必填、不区分大小写；**一次有效**——无论成功失败，用过就清空 session 里的验证码；超过 300 秒算过期，提示“验证码错误/已过期，请重新输入”并重新生成。
 - **刷新**：点击验证码图片或“看不清？换一张”重新获取，请求带时间戳参数防缓存。
 
-## 重置数据
+## 与 Flask 版的关系
 
-在 MySQL 里删除数据库后重新初始化：
-```sql
-DROP DATABASE campus_water;
-```
-再运行 `python init_db.py` 即可重新建库并写入演示数据。
+| | Flask 版 | ThinkPHP 版（本项目） |
+|---|---|---|
+| 后端语言/框架 | Python 3 + Flask 3.1.2 | PHP >= 5.6 + ThinkPHP 5.1.41 LTS |
+| 架构 | 单文件 `app.py` + Jinja 模板 | MVC：控制器 / 模型 / 视图分离 |
+| 入口 | `python app.py`（:5000） | `public/index.php`（Apache 或 `php -S`，:8000） |
+| 数据库 | MySQL 5.5/8，库 `campus_water` | 同上，库 `campus_water_tp`（与 Flask 版分开） |
+| 功能/数据 | 9 项功能，演示数据同上 | 9 项功能一一对应，演示数据、加盐哈希与 Flask 版相同 |
 
 ## 常见问题
 
-- `ModuleNotFoundError: No module named 'pymysql'`：依赖没装到 VSCode 用的那个 Python 上。VSCode 只负责运行，不会自动装库。必须用**同一个 Python**装，在 VSCode 终端里运行（把下面路径换成你截图里那个 python.exe）：
-  ```powershell
-  & 'C:\Users\wzl\AppData\Local\Python\pythoncore-3.14-64\python.exe' -m pip install -r requirements.txt
-  ```
-  装完验证：`...\python.exe -c "import pymysql, flask; print('ok')"` 显示 ok 再跑 `init_db.py`。
-- `Access denied for user 'root'@'localhost'`：`config.py` 里的 `DB_PASSWORD` 与 MySQL root 密码不一致，改成安装时设置的密码。
-- `Can't connect to MySQL server on '127.0.0.1:3306'`：MySQL 服务没启动，phpStudy 里启动 MySQL，或在 Windows 服务里启动 MySQL。
-- `Invalid default value for 'created_at'`：这是旧版在 MySQL 5.5 上的报错，本版已修复；如果你还看到它，说明用的还是旧 zip，重新下载本版再试。
-- `Unknown database 'campus_water'`：先运行 `python init_db.py` 再运行 `python app.py`。
+- `Access denied for user 'root'@'localhost'`：`config/database.php` 里的 `password` 与 MySQL root 密码不一致，改成安装时设置的密码。
+- `SQLSTATE[HY000] [2002] Connection refused` / `Can't connect to MySQL server`：MySQL 服务没启动，phpStudy 里启动 MySQL。
+- `Unknown database 'campus_water_tp'`：先导入 `database/` 下的三个 SQL（或跑 `database/install.sh`）再访问。
+- 页面报 `controller not exists`：确认访问的是 `public/` 目录（网站根目录必须指到 `public/`），或用 `php -S 127.0.0.1:8000 -t public public/router.php` 启动。
+- `Class 'think\facade\Session' not found` 之类：`vendor/` 或 `thinkphp/` 缺失时运行 `composer install`。
 - 导出为 CSV 文件（带 BOM），用 Excel 打开不乱码；不是原生 .xlsx。
 - 本系统仅供校内工作人员演示使用，不要把测试账号和密码用于真实生产环境。
+
+## 常见问题
+
+- **用 `php -S` 启动时不要带 `/index.php/` 前缀访问**：ThinkPHP 5.1 在 PHP 内置服务器
+  （cli-server）下会把 `index.php` 当成模块名导致 404。请直接访问 `http://127.0.0.1:8000/login`
+  这样的干净地址；静态资源 `/static/*` 正常。
+- **导入 SQL 出现中文乱码 / 新增任务、异常报 1265**：导入时必须带
+  `--default-character-set=utf8mb4`（`database/install.sh` 已带），否则本机 mysql 客户端
+  默认 latin1 会把中文 ENUM 值和演示数据存成双重编码。
+- **数据库连接报 1698**：MariaDB 的 root 账号需为 `mysql_native_password` 认证方式，
+  否则 TCP 连接会被拒绝；可用
+  `ALTER USER 'root'@'localhost' IDENTIFIED VIA mysql_native_password USING PASSWORD('你的密码');`
+  修正。
+- **PHP 8.x 不能跑本项目**：ThinkPHP 5.1 与 PHP 8.3 不兼容（ArrayAccess 返回类型问题），
+  必须用 PHP 5.6–7.4 运行；phpStudy 里切换到 PHP 7.4（或 5.6/7.x）。

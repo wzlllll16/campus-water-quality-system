@@ -1,5 +1,5 @@
 -- 统计视图与触发器示例（MySQL 5.5 / 8 / MariaDB 兼容）
-USE campus_water;
+USE campus_water_tp;
 
 -- 视图1：点位指标统计 — 各点位监测总数、各指标均值、超标次数与超标率
 CREATE OR REPLACE VIEW v_point_stats AS

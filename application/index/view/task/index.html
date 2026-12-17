@@ -1,0 +1,11 @@
+{extend name="base" /}
+{block name="content"}
+<h2>巡检任务管理</h2>
+{if condition="$is_admin"}<a class="btn" href="{:url('index/Task/add')}">派发任务</a>{/if}
+<table><tr><th>任务</th><th>点位</th><th>周期</th><th>责任人</th><th>计划日期</th><th>状态</th><th>巡检结果</th><th>操作</th></tr>
+{volist name="tasks" id="t"}<tr><td>{$t.title}</td><td>{$t.point_name}</td><td>{$t.cycle}</td><td>{$t.assignee}</td><td>{$t.planned_date}</td>
+<td {if condition="$t.display_status eq '已逾期'"}class="red"{/if}>{$t.display_status}</td><td>{$t.result}</td>
+<td>{if condition="$t.status eq '待巡检'"}<form style="display:inline" method="post" action="{:url('index/Task/start', ['tid'=>$t['id']])}"><button>领取</button></form>{/if}
+{if condition="$t.can_finish"} <a href="{:url('index/Task/finish', ['tid'=>$t['id']])}">登记完成</a>{/if}</td></tr>{/volist}
+</table>
+{/block}

@@ -1,0 +1,20 @@
+{extend name="base" /}
+{block name="content"}
+<h2>{if condition="$point"}编辑点位{else /}新增点位{/if}</h2>
+<form method="post" class="form">
+<label>编号 <input name="code" value="{$point.code|default=''}" required></label>
+<label>名称 <input name="name" value="{$point.name|default=''}" required></label>
+<label>类型 <select name="type">
+<option {if condition="$point.type eq '湖泊'"}selected{/if}>湖泊</option>
+<option {if condition="$point.type eq '景观水池'"}selected{/if}>景观水池</option>
+<option {if condition="$point.type eq '绿化带'"}selected{/if}>绿化带</option>
+<option {if condition="$point.type eq '其他'"}selected{/if}>其他</option>
+</select></label>
+<label>位置 <input name="location" value="{$point.location|default=''}" required></label>
+<label>负责人 <input name="manager" value="{$point.manager|default=''}" required></label>
+{if condition="$point"}<label>状态 <select name="status">
+<option {if condition="$point.status eq '启用'"}selected{/if}>启用</option>
+<option {if condition="$point.status eq '停用'"}selected{/if}>停用</option>
+</select></label>{/if}
+<button>保存</button></form>
+{/block}

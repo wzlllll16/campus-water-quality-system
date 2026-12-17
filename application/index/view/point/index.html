@@ -1,0 +1,12 @@
+{extend name="base" /}
+{block name="content"}
+<h2>监测点位台账</h2>
+<form method="get" class="filter" action="{:url('index/Point/index')}">
+<input name="q" placeholder="搜索名称/编号/位置" value="{$q}"><button>搜索</button>
+{if condition="$is_admin"} <a class="btn" href="{:url('index/Point/add')}">新增点位</a>{/if}
+</form>
+<table><tr><th>编号</th><th>名称</th><th>类型</th><th>位置</th><th>负责人</th><th>状态</th><th>归档</th><th>操作</th></tr>
+{volist name="points" id="p"}<tr><td>{$p.code}</td><td>{$p.name}</td><td>{$p.type}</td><td>{$p.location}</td><td>{$p.manager}</td><td>{$p.status}</td><td>{if condition="$p.archived eq 1"}已归档{else /}未归档{/if}</td>
+<td>{if condition="$is_admin"}<a href="{:url('index/Point/edit', ['pid'=>$p['id']])}">编辑</a> <form style="display:inline" method="post" action="{:url('index/Point/archive', ['pid'=>$p['id']])}"><button>归档</button></form>{else /}—{/if}</td></tr>{/volist}
+</table>
+{/block}

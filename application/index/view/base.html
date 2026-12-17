@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>校园水质生态监测与巡检管护管理系统</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header><h1>🌊 校园水质生态监测与巡检管护管理系统</h1>
+{if condition="$current_user"}<div class="userbar">{$current_user}（{$role_name}）| <a href="{:url('index/Index/changePassword')}">改密码</a> | <a href="{:url('index/Index/logout')}">退出</a></div>{/if}
+</header>
+{if condition="$current_user"}<nav>
+<a href="{:url('index/Index/dashboard')}">工作台</a>
+<a href="{:url('index/Point/index')}">点位台账</a>
+<a href="{:url('index/Measurement/index')}">监测数据</a>
+<a href="{:url('index/Task/index')}">巡检任务</a>
+<a href="{:url('index/Anomaly/index')}">异常审批</a>
+<a href="{:url('index/Device/index')}">设备运维</a>
+<a href="{:url('index/Stats/index')}">统计报表</a>
+<a href="{:url('index/Archive/index')}">档案管理</a>
+{if condition="$is_admin"}<a href="{:url('index/User/index')}">账号管理</a><a href="{:url('index/Log/index')}">系统日志</a>{/if}
+</nav>{/if}
+<main>
+{if condition="$flash_msg"}<div class="flash"><p>{$flash_msg}</p></div>{/if}
+{block name="content"}{/block}
+</main>
+<footer>2024网络工程 WEB网络编程期末项目 · wd小组 · 仅供校内后勤人员使用</footer>
+</body>
+</html>

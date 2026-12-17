@@ -1,0 +1,17 @@
+{extend name="base" /}
+{block name="content"}
+<h2>异常排查审批</h2><p class="muted">流程：待审核 →（通过）待整改 → 待复查 → 已归档；（驳回）已驳回，退回补充说明。</p>
+<form method="get" class="filter" action="{:url('index/Anomaly/index')}">
+<select name="status"><option value="">全部状态</option>
+{volist name="status_list" id="s"}<option>{$s}</option>{/volist}
+</select><button>筛选</button>
+{if condition="$can_add_measurement"} <a class="btn" href="{:url('index/Anomaly/add')}">登记异常</a>{/if}
+</form>
+<table><tr><th>标题</th><th>点位</th><th>类型</th><th>描述</th><th>状态</th><th>上报人</th><th>审核意见</th><th>操作</th></tr>
+{volist name="rows" id="r"}<tr><td>{$r.title}</td><td>{$r.point_name}</td><td>{$r.type}</td><td>{$r.description}</td><td>{$r.status}</td><td>{$r.reporter}</td><td>{$r.review_comment}</td><td>
+{if condition="$r.can_review_now"}<form method="post" action="{:url('index/Anomaly/review', ['aid'=>$r['id']])}"><input name="comment" placeholder="审核意见"><button name="action" value="approve">通过派发整改</button><button name="action" value="reject">驳回</button></form>{/if}
+{if condition="$r.status eq '待整改'"}<form method="post" action="{:url('index/Anomaly/status', ['aid'=>$r['id']])}"><input type="hidden" name="status" value="待复查"><button>整改完成→待复查</button></form>{/if}
+{if condition="$r.status eq '待复查'"}<form method="post" action="{:url('index/Anomaly/status', ['aid'=>$r['id']])}"><input type="hidden" name="status" value="已归档"><button>复查通过→归档</button></form>{/if}
+</td></tr>{/volist}
+</table>
+{/block}
